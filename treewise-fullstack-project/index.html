@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>TreeWise — Tree Data Structures &amp; Algorithms Workbench</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+:root{
+  --bg:#F8FAFC;
+  --surface:#FFFFFF;
+  --surface-alt:#F1F5F9;
+  --border:#E2E8F0;
+  --border-strong:#CBD5E1;
+  --blue:#1D4ED8;
+  --blue-dark:#1E40AF;
+  --blue-hover:#1E3A8A;
+  --blue-tint:#EFF6FF;
+  --blue-tint-bd:#BFDBFE;
+  --ink:#0F172A;
+  --ink-2:#334155;
+  --ink-3:#64748B;
+  --green:#059669;
+  --green-tint:#ECFDF5;
+  --green-bd:#A7F3D0;
+  --amber:#B45309;
+  --amber-tint:#FFFBEB;
+  --amber-bd:#FDE68A;
+  --red:#DC2626;
+  --red-tint:#FEF2F2;
+  --red-bd:#FECACA;
+  --r:8px;
+  --r2:12px;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.05);
+  --shadow:0 4px 14px rgba(15,23,42,.06);
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --mono:'Cascadia Code','Fira Code','Consolas',ui-monospace,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);min-height:100vh;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{cursor:pointer;border:none;font-family:inherit;transition:background-color .15s,border-color .15s,color .15s;user-select:none;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font-family:inherit}
+svg{flex-shrink:0}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--surface-alt)}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px}
+
+/* Top Navigation Bar */
+.nav{position:fixed;top:0;left:0;right:0;z-index:200;height:56px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.25rem;gap:.75rem;box-shadow:var(--shadow-sm)}
+.nav-brand{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.05rem;cursor:pointer;letter-spacing:-.02em;color:var(--ink)}
+.nav-brand-mark{width:30px;height:30px;background:var(--blue);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff}
+.nav-links{display:flex;gap:.2rem;margin-left:1.25rem}
+.nav-link{padding:.4rem .78rem;border-radius:6px;font-size:.84rem;font-weight:500;color:var(--ink-3);background:transparent;display:flex;align-items:center;gap:.4rem}
+.nav-link:hover{color:var(--ink);background:var(--surface-alt)}
+.nav-link.active{color:var(--blue);background:var(--blue-tint);font-weight:600}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:.55rem}
+
+.cue-toggle{display:flex;align-items:center;gap:5px;padding:.32rem .72rem;border-radius:6px;font-size:.76rem;font-weight:600;background:var(--surface-alt);color:var(--ink-2);border:1px solid var(--border)}
+.cue-toggle.on{background:var(--blue-tint);color:var(--blue);border-color:var(--blue-tint-bd)}
+
+.status-pill{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);padding:.28rem .68rem;border-radius:999px;font-size:.74rem;color:var(--ink-2);font-weight:600}
+.status-dot{width:7px;height:7px;border-radius:50%}
+
+/* Mobile Bottom Bar */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:58px;background:var(--surface);border-top:1px solid var(--border);z-index:200;justify-content:space-around;align-items:center;padding:0 .25rem}
+.bottom-nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;color:var(--ink-3);font-size:.67rem;font-weight:600;padding:.3rem .4rem;border-radius:6px;flex:1}
+.bottom-nav-item.active{color:var(--blue)}
+
+/* Home / Editorial Layout */
+.hero{padding:6rem 1.5rem 3.25rem;background:var(--surface);border-bottom:1px solid var(--border)}
+.hero-inner{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1.25fr .95fr;gap:2.5rem;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:.45rem;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);background:var(--blue-tint);border:1px solid var(--blue-tint-bd);padding:.25rem .65rem;border-radius:5px;margin-bottom:1rem}
+.hero h1{font-size:clamp(1.85rem,3.8vw,2.75rem);font-weight:800;line-height:1.15;letter-spacing:-.025em;color:var(--ink);margin-bottom:.9rem}
+.hero h1 span{color:var(--blue)}
+.hero p{color:var(--ink-2);font-size:1rem;max-width:560px;margin-bottom:1.5rem;line-height:1.65}
+.hero-actions{display:flex;gap:.75rem;flex-wrap:wrap}
+
+.btn{padding:.52rem 1rem;border-radius:7px;font-size:.86rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:.45rem}
+.btn-lg{padding:.68rem 1.25rem;font-size:.92rem}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-blue:hover{background:var(--blue-dark)}
+.btn-outline{background:var(--surface);color:var(--ink);border:1px solid var(--border-strong)}
+.btn-outline:hover{background:var(--surface-alt);border-color:var(--ink-3)}
+.btn-soft{background:var(--blue-tint);color:var(--blue);border:1px solid var(--blue-tint-bd)}
+.btn-soft:hover{background:#DBEAFE}
+.btn-red{background:var(--red-tint);color:var(--red);border:1px solid var(--red-bd)}
+.btn-red:hover{background:#FEE2E2}
+.btn-green{background:var(--green-tint);color:var(--green);border:1px solid var(--green-bd)}
+.btn-green:hover{background:#D1FAE5}
+
+/* Architecture Summary Box on Hero */
+.arch-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem;box-shadow:var(--shadow-sm)}
+.arch-card-hdr{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-bottom:.85rem;display:flex;justify-content:space-between;align-items:center}
+.arch-tier{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.7rem .9rem;margin-bottom:.55rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem}
+.arch-tier:last-child{margin-bottom:0}
+.arch-tier-title{font-weight:700;font-size:.86rem;color:var(--ink)}
+.arch-tier-sub{font-size:.75rem;color:var(--ink-3)}
+.arch-tag{font-family:var(--mono);font-size:.7rem;font-weight:600;color:var(--blue);background:var(--blue-tint);padding:.18rem .5rem;border-radius:4px;white-space:nowrap}
+
+.sec{padding:2.75rem 1.5rem;max-width:1120px;margin:0 auto}
+.sec-hdr{margin-bottom:1.5rem}
+.sec-hdr h2{font-size:1.45rem;font-weight:800;letter-spacing:-.02em;color:var(--ink);margin-bottom:.3rem}
+.sec-hdr p{color:var(--ink-3);font-size:.92rem}
+
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem;box-shadow:var(--shadow-sm)}
+.card-hover{cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.card-hover:hover{border-color:var(--blue);box-shadow:var(--shadow);transform:translateY(-2px)}
+.card-icon{width:36px;height:36px;border-radius:8px;background:var(--blue-tint);color:var(--blue);display:flex;align-items:center;justify-content:center;margin-bottom:.85rem}
+.card h3{font-size:.96rem;font-weight:700;color:var(--ink);margin-bottom:.3rem}
+.card p{font-size:.83rem;color:var(--ink-2);line-height:1.5}
+
+/* Viva / Faculty Presentation Key Points Strip */
+.viva-strip{background:var(--blue-tint);border:1px solid var(--blue-tint-bd);border-radius:var(--r2);padding:1rem 1.2rem;margin-top:1.5rem}
+.viva-title{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--blue-dark);margin-bottom:.5rem;display:flex;align-items:center;gap:.4rem}
+.viva-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.55rem .9rem;list-style:none}
+.viva-list li{font-size:.79rem;color:var(--ink-2);line-height:1.45;padding-left:.85rem;position:relative}
+.viva-list li::before{content:'';position:absolute;left:0;top:.45rem;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.viva-list strong{color:var(--ink)}
+
+/* Floating Compact Presenter Cue inside Visualizer/Benchmarks */
+.presenter-cue-bar{background:var(--surface);border:1px solid var(--blue-tint-bd);border-left:3px solid var(--blue);border-radius:8px;padding:.65rem .85rem;box-shadow:var(--shadow);font-size:.76rem;color:var(--ink-2);max-width:410px}
+.presenter-cue-hdr{font-size:.69rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);margin-bottom:.3rem;display:flex;justify-content:space-between;align-items:center}
+.presenter-cue-bar ul{padding-left:1rem;line-height:1.45}
+.presenter-cue-bar li{margin-bottom:.15rem}
+
+/* Visualizer Workspace */
+.viz-page{display:flex;height:calc(100vh - 56px);margin-top:56px;overflow:hidden;position:relative}
+.viz-panel{width:348px;min-width:316px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.viz-canvas-wrap{flex:1;position:relative;background-color:#FFFFFF;background-image:radial-gradient(#CBD5E1 1px,transparent 1px);background-size:22px 22px;overflow:hidden;cursor:grab}
+.viz-canvas-wrap:active{cursor:grabbing}
+
+.vp-sec{border-bottom:1px solid var(--border);padding:.85rem 1rem}
+.vp-title{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-bottom:.55rem;display:flex;align-items:center;justify-content:space-between}
+.vp-inp{flex:1;padding:.44rem .68rem;background:var(--surface);border:1px solid var(--border-strong);border-radius:6px;color:var(--ink);font-size:.83rem;width:100%}
+.vp-inp:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(29,78,216,.12)}
+.vp-row{display:flex;gap:.38rem;margin-bottom:.4rem}
+
+.vbtn{padding:.42rem .72rem;border-radius:6px;font-size:.79rem;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:.3rem}
+.vbtn-primary{background:var(--blue);color:#fff}
+.vbtn-primary:hover{background:var(--blue-dark)}
+.vbtn-ghost{background:var(--surface-alt);color:var(--ink-2);border:1px solid var(--border)}
+.vbtn-ghost:hover{background:#E2E8F0;color:var(--ink)}
+.vbtn-red{background:var(--red-tint);color:var(--red);border:1px solid var(--red-bd)}
+.vbtn-green{background:var(--green-tint);color:var(--green);border:1px solid var(--green-bd)}
+.vbtn-full{width:100%}
+.vbtn-grid2{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
+
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
+.mode-tab{padding:.46rem .5rem;border-radius:6px;font-size:.76rem;font-weight:600;background:var(--surface-alt);color:var(--ink-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:.35rem}
+.mode-tab:hover{color:var(--ink);border-color:var(--border-strong)}
+.mode-tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+.step-bar{display:flex;gap:.3rem;align-items:center}
+.step-bar button{flex:1;padding:.38rem .4rem;background:var(--surface-alt);border:1px solid var(--border);border-radius:6px;color:var(--ink-2);font-size:.76rem;font-weight:600}
+.step-bar button:hover:not(:disabled){background:#E2E8F0;color:var(--ink)}
+.step-bar button:disabled{opacity:.4;cursor:not-allowed}
+.step-bar button.play-btn{background:var(--blue-tint);color:var(--blue);border-color:var(--blue-tint-bd)}
+.step-info-box{background:var(--surface-alt);border:1px solid var(--border);border-radius:6px;padding:.5rem .7rem;font-size:.78rem;color:var(--ink-2);margin-top:.45rem;line-height:1.45}
+
+.order-wrap{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.4rem}
+.ord-node{background:var(--surface-alt);border:1px solid var(--border);border-radius:4px;padding:.12rem .42rem;font-size:.74rem;font-family:var(--mono);color:var(--ink-2)}
+.ord-node.cur{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.ord-node.done{background:var(--blue-tint);border-color:var(--blue-tint-bd);color:var(--blue-dark)}
+
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.metric-tile{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:.45rem .6rem}
+.metric-lbl{font-size:.65rem;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.metric-val{font-family:var(--mono);font-size:.88rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+
+.rot-log{max-height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:.3rem}
+.rot-item{background:var(--amber-tint);border:1px solid var(--amber-bd);color:var(--amber);border-radius:6px;padding:.35rem .55rem;font-size:.73rem;line-height:1.35}
+
+.ptr-card{background:var(--surface-alt);border:1px solid var(--border);border-radius:6px;padding:.55rem .7rem;font-family:var(--mono);font-size:.72rem;color:var(--ink-2);line-height:1.55}
+.ptr-card strong{color:var(--blue-dark)}
+
+/* Canvas Floating Controls */
+.canvas-top-left{position:absolute;top:.75rem;left:.85rem;z-index:12;display:flex;flex-direction:column;gap:.5rem;max-width:calc(100% - 170px)}
+.canvas-hint-pill{background:rgba(255,255,255,.94);border:1px solid var(--border);border-radius:999px;padding:.26rem .8rem;font-size:.73rem;color:var(--ink-2);box-shadow:var(--shadow-sm);white-space:nowrap;width:fit-content}
+.canvas-toolbar{position:absolute;top:.75rem;right:.75rem;display:flex;gap:.3rem;z-index:12}
+.canvas-toolbar button{background:var(--surface);border:1px solid var(--border);color:var(--ink-2);padding:.36rem .6rem;border-radius:6px;font-size:.76rem;font-weight:600;box-shadow:var(--shadow-sm)}
+.canvas-toolbar button:hover{background:var(--surface-alt);color:var(--ink)}
+.canvas-legend{position:absolute;bottom:.75rem;left:.75rem;background:rgba(255,255,255,.95);border:1px solid var(--border);border-radius:8px;padding:.42rem .75rem;font-size:.72rem;display:flex;gap:.75rem;flex-wrap:wrap;z-index:10;pointer-events:none;box-shadow:var(--shadow-sm)}
+.leg-item{display:flex;align-items:center;gap:.3rem;color:var(--ink-2);font-weight:500}
+.leg-dot{width:9px;height:9px;border-radius:50%}
+
+.output-box{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:.55rem .7rem;font-family:var(--mono);font-size:.73rem;color:var(--ink-2);max-height:155px;overflow:auto;word-break:break-all;line-height:1.5}
+.mini-table{width:100%;border-collapse:collapse;font-size:.73rem;font-family:var(--mono)}
+.mini-table th,.mini-table td{padding:.3rem .42rem;border-bottom:1px solid var(--border);text-align:left}
+.mini-table th{color:var(--ink-3);font-size:.67rem;text-transform:uppercase}
+
+/* Other Pages */
+.page-wrap{margin-top:56px;padding:2rem 1.5rem 4rem;max-width:1120px;margin-left:auto;margin-right:auto}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.data-table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:.65rem}
+.data-table th{text-align:left;padding:.55rem .7rem;background:var(--surface-alt);color:var(--ink-2);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+.data-table td{padding:.5rem .7rem;border-bottom:1px solid var(--border);font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+.quiz-opt{width:100%;text-align:left;padding:.6rem .85rem;border-radius:7px;background:var(--bg);border:1px solid var(--border);color:var(--ink);font-size:.84rem;margin-bottom:.42rem}
+.quiz-opt:hover{border-color:var(--blue);background:var(--blue-tint)}
+.quiz-opt.correct{background:var(--green-tint);border-color:var(--green);color:#065F46;font-weight:600}
+.quiz-opt.wrong{background:var(--red-tint);border-color:var(--red);color:#991B1B}
+
+.code-block{background:#F1F5F9;border:1px solid var(--border);border-radius:8px;padding:.95rem 1.15rem;font-family:var(--mono);font-size:.79rem;color:#1E293B;overflow-x:auto;margin:.7rem 0;line-height:1.58}
+.report-pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.9rem;font-family:var(--mono);font-size:.76rem;color:var(--ink-2);white-space:pre-wrap;max-height:340px;overflow-y:auto}
+
+.learn-layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 56px);margin-top:56px}
+.learn-nav{background:var(--surface);border-right:1px solid var(--border);padding:1rem .75rem}
+.learn-item{display:flex;align-items:center;gap:.45rem;width:100%;text-align:left;padding:.48rem .7rem;border-radius:6px;font-size:.84rem;color:var(--ink-2);background:transparent;margin-bottom:.2rem}
+.learn-item:hover{background:var(--surface-alt);color:var(--ink)}
+.learn-item.active{background:var(--blue-tint);color:var(--blue);font-weight:600}
+.learn-content{padding:2rem;max-width:860px}
+
+/* Compact Inline Study Notes inside Tree Lab Sidebar */
+.inline-notes-wrap{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:.5rem .6rem}
+.inline-notes-tabs{display:flex;gap:.28rem;margin-bottom:.4rem;flex-wrap:wrap}
+.inline-note-chip{padding:.18rem .48rem;border-radius:4px;font-size:.69rem;font-weight:600;background:var(--surface);color:var(--ink-3);border:1px solid var(--border)}
+.inline-note-chip.active{background:var(--blue-tint);color:var(--blue);border-color:var(--blue-tint-bd)}
+.inline-notes-ta{width:100%;min-height:82px;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:.45rem .55rem;font-size:.73rem;line-height:1.45;color:var(--ink);resize:vertical}
+.inline-notes-ta:focus{outline:none;border-color:var(--blue)}
+.inline-notes-meta{display:flex;justify-content:space-between;align-items:center;margin-top:.32rem;font-size:.66rem;color:var(--ink-3)}
+
+.toast{position:fixed;bottom:1.25rem;right:1.25rem;background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;padding:.65rem 1rem;font-size:.82rem;font-weight:600;z-index:9999;box-shadow:var(--shadow);animation:toastIn .2s ease}
+@keyframes toastIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.toast.success{border-left:4px solid var(--green);color:var(--green)}
+.toast.error{border-left:4px solid var(--red);color:var(--red)}
+.toast.info{border-left:4px solid var(--blue);color:var(--blue)}
+
+@media (max-width: 900px) {
+  .hero-inner{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .bottom-nav{display:flex}
+  body{padding-bottom:58px}
+  .viz-page{flex-direction:column-reverse;height:calc(100vh - 114px)}
+  .viz-panel{width:100%;min-width:unset;height:48%;max-height:330px;border-right:none;border-top:1px solid var(--border)}
+  .viz-canvas-wrap{height:52%}
+  .canvas-legend,.presenter-cue-bar{display:none}
+  .grid-2{grid-template-columns:1fr}
+  .learn-layout{grid-template-columns:1fr;min-height:calc(100vh - 114px)}
+  .learn-nav{display:flex;overflow-x:auto;padding:.55rem;gap:.4rem;border-right:none;border-bottom:1px solid var(--border)}
+  .learn-item{white-space:nowrap;margin-bottom:0}
+  .toast{bottom:4.2rem;right:1rem;left:1rem}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useMemo } = React;
+
+/* =====================================================================
+   CRISP SVG ICONS (Clean Engineering Aesthetic)
+   ===================================================================== */
+const Ico = ({ name, size = 15 }) => {
+  const s = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  switch (name) {
+    case 'tree': return <svg {...s}><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M10.5 7L7 15.8M13.5 7L17 15.8"/></svg>;
+    case 'home': return <svg {...s}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>;
+    case 'lab': return <svg {...s}><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>;
+    case 'chart': return <svg {...s}><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-7"/></svg>;
+    case 'check': return <svg {...s}><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>;
+    case 'book': return <svg {...s}><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>;
+    case 'note': return <svg {...s}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>;
+    case 'cue': return <svg {...s}><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>;
+    case 'play': return <svg {...s}><polygon points="6 4 20 12 6 20 6 4"/></svg>;
+    case 'pause': return <svg {...s}><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>;
+    case 'zip': return <svg {...s}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>;
+    case 'cpu': return <svg {...s}><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>;
+    default: return null;
+  }
+};
+
+/* =====================================================================
+   FACULTY VIVA / PRESENTATION KEY POINTS DATA
+   ===================================================================== */
+const VIVA_NOTES = {
+  avl: {
+    title: 'Auto-Balanced Tree (AVL) — Presentation Points',
+    points: [
+      'Why it matters: Adding sorted numbers (10..70) into a basic tree creates a single tall line that is slow to search. AVL automatically shifts branches so the tree stays compact.',
+      'Smart Rebalancing: Whenever one side gets 2+ levels deeper (Balance Factor > 1), AVL rotates nodes (LL, RR, LR, RL) to restore speed.',
+      'Real-World Use: Keeps database indexes and file lookups fast (O(log n) — finding 1 item among 1,000 takes ~10 checks).'
+    ]
+  },
+  bst: {
+    title: 'Basic Search Tree (BST) — Presentation Points',
+    points: [
+      'Simple Rule: Smaller numbers always go to the Left branch; larger numbers always go to the Right branch.',
+      'Sorted Output: Reading the tree Left -> Center -> Right (Inorder) prints all numbers in ascending order automatically.',
+      'Demo Tip: Click "10..70 Sorted" here, then switch to "Auto-Balanced (AVL)" to show faculty the dramatic height difference.'
+    ]
+  },
+  huffman: {
+    title: 'Text Compressor (Huffman) — Presentation Points',
+    points: [
+      'Why it matters: Every ZIP file and PNG image uses this exact tree idea to shrink file sizes without losing a single character.',
+      'Core Idea: Common letters (like E or SPACE) get short 2-bit codes (e.g. 01), while rare letters get longer codes.',
+      'Zero Confusion: Every letter sits at a leaf tip, so compressed 0s and 1s decode back to the exact original text.'
+    ]
+  },
+  ast: {
+    title: 'Math Formula Tree (AST) — Presentation Points',
+    points: [
+      'Why it matters: Compilers and calculators turn written formulas like (12 + 8) * 3 into a tree so brackets and ×/÷ happen before +/−.',
+      'Bottom-Up Solving: Leaf numbers get solved first, then combine upward into the final answer.',
+      'Code Output: Automatically translates human math into step-by-step machine instructions (t1, t2, PUSH, ADD).'
+    ]
+  }
+};
+
+/* =====================================================================
+   CLIENT-SIDE MIRROR OF C/PYTHON TREE ALGORITHMS
+   ===================================================================== */
+class ClientNode {
+  constructor(val, extra = {}) {
+    this.val = val;
+    this.height = extra.height || 1;
+    this.balance = extra.balance || 0;
+    this.addr = extra.addr || ('0x' + Math.floor(0x7ff00000 + Math.random() * 0xfffff).toString(16));
+    this.left_addr = extra.left_addr || 'NULL';
+    this.right_addr = extra.right_addr || 'NULL';
+    this.sizeof = extra.sizeof || 24;
+    this.edgeLabel = extra.edgeLabel || '';
+    this.isLeaf = extra.isLeaf || false;
+    this.left = null;
+    this.right = null;
+    this.id = 'n_' + Math.random().toString(36).slice(2, 9);
+  }
+}
+
+function hOf(n) { return n ? n.height : 0; }
+function updateNodeH(n) {
+  if (!n) return;
+  n.height = 1 + Math.max(hOf(n.left), hOf(n.right));
+  n.balance = hOf(n.left) - hOf(n.right);
+  n.left_addr = n.left ? n.left.addr : 'NULL';
+  n.right_addr = n.right ? n.right.addr : 'NULL';
+}
+
+function localBstInsert(root, val) {
+  if (!root) return new ClientNode(val);
+  if (val < root.val) root.left = localBstInsert(root.left, val);
+  else if (val > root.val) root.right = localBstInsert(root.right, val);
+  updateNodeH(root);
+  return root;
+}
+
+function localBstDelete(root, val) {
+  if (!root) return null;
+  if (val < root.val) root.left = localBstDelete(root.left, val);
+  else if (val > root.val) root.right = localBstDelete(root.right, val);
+  else {
+    if (!root.left) return root.right;
+    if (!root.right) return root.left;
+    let s = root.right;
+    while (s.left) s = s.left;
+    root.val = s.val;
+    root.right = localBstDelete(root.right, s.val);
+  }
+  updateNodeH(root);
+  return root;
+}
+
+function rRotate(y) {
+  const x = y.left, t2 = x.right;
+  x.right = y; y.left = t2;
+  updateNodeH(y); updateNodeH(x);
+  return x;
+}
+function lRotate(x) {
+  const y = x.right, t2 = y.left;
+  y.left = x; x.right = t2;
+  updateNodeH(x); updateNodeH(y);
+  return y;
+}
+
+function localAvlInsert(node, val, rots = []) {
+  if (!node) return [new ClientNode(val), rots];
+  if (val < node.val) [node.left] = localAvlInsert(node.left, val, rots);
+  else if (val > node.val) [node.right] = localAvlInsert(node.right, val, rots);
+  else return [node, rots];
+
+  updateNodeH(node);
+  const bf = node.balance;
+  if (bf > 1 && val < node.left.val) {
+    rots.push({ type: 'LL (Right Rotate)', pivot: node.val, bf, reason: `Node ${node.val} left-heavy (BF=${bf}) after ${val}` });
+    return [rRotate(node), rots];
+  }
+  if (bf < -1 && val > node.right.val) {
+    rots.push({ type: 'RR (Left Rotate)', pivot: node.val, bf, reason: `Node ${node.val} right-heavy (BF=${bf}) after ${val}` });
+    return [lRotate(node), rots];
+  }
+  if (bf > 1 && val > node.left.val) {
+    rots.push({ type: 'LR (Double Rotate)', pivot: node.val, bf, reason: `Left-Right zig-zag at ${node.val} (BF=${bf})` });
+    node.left = lRotate(node.left);
+    return [rRotate(node), rots];
+  }
+  if (bf < -1 && val < node.right.val) {
+    rots.push({ type: 'RL (Double Rotate)', pivot: node.val, bf, reason: `Right-Left zig-zag at ${node.val} (BF=${bf})` });
+    node.right = rRotate(node.right);
+    return [lRotate(node), rots];
+  }
+  return [node, rots];
+}
+
+function localAvlDelete(root, val, rots = []) {
+  if (!root) return [null, rots];
+  if (val < root.val) [root.left] = localAvlDelete(root.left, val, rots);
+  else if (val > root.val) [root.right] = localAvlDelete(root.right, val, rots);
+  else {
+    if (!root.left) return [root.right, rots];
+    if (!root.right) return [root.left, rots];
+    let s = root.right;
+    while (s.left) s = s.left;
+    root.val = s.val;
+    [root.right] = localAvlDelete(root.right, s.val, rots);
+  }
+  updateNodeH(root);
+  const bf = root.balance;
+  if (bf > 1 && root.left && root.left.balance >= 0) {
+    rots.push({ type: 'LL (Right Rotate)', pivot: root.val, bf, reason: `Rebalanced ${root.val} after deleting ${val}` });
+    return [rRotate(root), rots];
+  }
+  if (bf > 1 && root.left && root.left.balance < 0) {
+    rots.push({ type: 'LR (Double Rotate)', pivot: root.val, bf, reason: `Rebalanced LR at ${root.val}` });
+    root.left = lRotate(root.left);
+    return [rRotate(root), rots];
+  }
+  if (bf < -1 && root.right && root.right.balance <= 0) {
+    rots.push({ type: 'RR (Left Rotate)', pivot: root.val, bf, reason: `Rebalanced ${root.val} after deleting ${val}` });
+    return [lRotate(root), rots];
+  }
+  if (bf < -1 && root.right && root.right.balance > 0) {
+    rots.push({ type: 'RL (Double Rotate)', pivot: root.val, bf, reason: `Rebalanced RL at ${root.val}` });
+    root.right = rRotate(root.right);
+    return [lRotate(root), rots];
+  }
+  return [root, rots];
+}
+
+function computeLocalMetrics(root) {
+  if (!root) return { node_count: 0, height: 0, optimal_height: 0, leaf_count: 0, internal_count: 0, is_avl_balanced: true, is_valid_bst: true, balance_efficiency_pct: 100, total_heap_bytes: 0, struct_sizeof: 24 };
+  let n = 0, leaves = 0, bal = true;
+  function walk(node, minV, maxV) {
+    if (!node) return true;
+    n++;
+    if (!node.left && !node.right) leaves++;
+    if (Math.abs(node.balance) > 1) bal = false;
+    if (node.val <= minV || node.val >= maxV) return false;
+    return walk(node.left, minV, node.val) && walk(node.right, node.val, maxV);
+  }
+  const valid = walk(root, -Infinity, Infinity);
+  const optH = n > 0 ? Math.floor(Math.log2(n)) + 1 : 0;
+  const eff = root.height > 0 ? Math.min(100, Math.round((optH / root.height) * 1000) / 10) : 100;
+  return {
+    node_count: n, height: root.height, optimal_height: optH, leaf_count: leaves,
+    internal_count: n - leaves, is_avl_balanced: bal, is_valid_bst: valid,
+    balance_efficiency_pct: eff, total_heap_bytes: n * 24, struct_sizeof: 24
+  };
+}
+
+function localHuffman(text) {
+  if (!text) return { error: 'Enter text to compress.' };
+  const freq = {};
+  for (const ch of text) freq[ch] = (freq[ch] || 0) + 1;
+  let nodes = Object.entries(freq).map(([ch, f]) => ({ ch, freq: f, left: null, right: null }));
+  if (nodes.length === 1) {
+    nodes = [{ ch: null, freq: nodes[0].freq, left: nodes[0], right: null }];
+  } else {
+    while (nodes.length > 1) {
+      nodes.sort((a, b) => a.freq - b.freq);
+      const l = nodes.shift(), r = nodes.shift();
+      nodes.push({ ch: null, freq: l.freq + r.freq, left: l, right: r });
+    }
+  }
+  const root = nodes[0], codes = {};
+  function gen(n, p) {
+    if (!n) return;
+    if (n.ch !== null) { codes[n.ch] = p || '0'; return; }
+    gen(n.left, p + '0'); gen(n.right, p + '1');
+  }
+  gen(root, '');
+  const encoded = [...text].map(c => codes[c]).join('');
+  const origBits = text.length * 8, compBits = encoded.length;
+  const savings = origBits > 0 ? Math.round((1 - compBits / origBits) * 10000) / 100 : 0;
+
+  function toClient(n, edgeLbl = '') {
+    if (!n) return null;
+    const lbl = n.ch !== null ? `${n.ch === ' ' ? 'SPC' : n.ch}:${n.freq}` : `sum=${n.freq}`;
+    const cn = new ClientNode(lbl, { edgeLabel: edgeLbl, isLeaf: n.ch !== null });
+    cn.left = toClient(n.left, '0');
+    cn.right = toClient(n.right, '1');
+    return cn;
+  }
+  const table = Object.keys(freq).map(ch => ({
+    char: ch === ' ' ? 'SPACE' : ch, freq: freq[ch], code: codes[ch], bits_len: codes[ch].length
+  })).sort((a, b) => b.freq - a.freq);
+  return {
+    text_length: text.length, unique_chars: Object.keys(freq).length,
+    original_bits: origBits, compressed_bits: compBits, savings_pct: savings,
+    avg_bits_per_char: Math.round((compBits / text.length) * 100) / 100,
+    encoded_preview: encoded.slice(0, 240) + (encoded.length > 240 ? '...' : ''),
+    decoded_verified: true, table, treeNode: toClient(root)
+  };
+}
+
+function localExpressionAST(expr) {
+  const s = expr.replace(/\s+/g, '');
+  if (!s) return { error: 'Enter an arithmetic expression.' };
+  const tokens = [];
+  let i = 0;
+  while (i < s.length) {
+    if (/\d|\./.test(s[i])) {
+      let j = i; while (j < s.length && /[\d.]/.test(s[j])) j++;
+      tokens.push(s.slice(i, j)); i = j;
+    } else if ('+-*/^()'.includes(s[i])) {
+      tokens.push(s[i++]);
+    } else return { error: `Invalid character '${s[i]}'` };
+  }
+  let pos = 0;
+  const peek = () => tokens[pos], next = () => tokens[pos++];
+  function pExpr() {
+    let n = pTerm();
+    while (peek() === '+' || peek() === '-') { const op = next(); n = { val: op, type: 'op', left: n, right: pTerm() }; }
+    return n;
+  }
+  function pTerm() {
+    let n = pPow();
+    while (peek() === '*' || peek() === '/') { const op = next(); n = { val: op, type: 'op', left: n, right: pPow() }; }
+    return n;
+  }
+  function pPow() {
+    let n = pFact();
+    if (peek() === '^') { const op = next(); n = { val: op, type: 'op', left: n, right: pPow() }; }
+    return n;
+  }
+  function pFact() {
+    const t = peek();
+    if (!t) throw new Error('Unexpected end');
+    if (t === '(') { next(); const n = pExpr(); if (peek() !== ')') throw new Error('Missing )'); next(); return n; }
+    if (isNaN(Number(t))) throw new Error(`Bad token ${t}`);
+    next(); return { val: t, type: 'num', left: null, right: null };
+  }
+  let ast;
+  try { ast = pExpr(); if (pos < tokens.length) throw new Error('Trailing tokens'); }
+  catch (e) { return { error: e.message }; }
+
+  const prefix = [], postfix = [], bytecode = [], ir = [];
+  let tc = 1;
+  function ev(n) {
+    if (n.type === 'num') {
+      prefix.push(n.val); postfix.push(n.val); bytecode.push(`PUSH ${n.val}`);
+      return [Number(n.val), n.val];
+    }
+    prefix.push(n.val);
+    const [lv, ln] = ev(n.left), [rv, rn] = ev(n.right);
+    postfix.push(n.val);
+    const map = { '+': 'ADD', '-': 'SUB', '*': 'MUL', '/': 'DIV', '^': 'POW' };
+    bytecode.push(map[n.val]);
+    const tv = `t${tc++}`; ir.push(`${tv} = ${ln} ${n.val} ${rn}`);
+    if (n.val === '+') return [lv + rv, tv];
+    if (n.val === '-') return [lv - rv, tv];
+    if (n.val === '*') return [lv * rv, tv];
+    if (n.val === '/') { if (rv === 0) throw new Error('Div by zero'); return [lv / rv, tv]; }
+    return [lv ** rv, tv];
+  }
+  try {
+    const [res] = ev(ast);
+    function toClient(n) {
+      if (!n) return null;
+      const cn = new ClientNode(n.val, { isLeaf: n.type === 'num' });
+      cn.left = toClient(n.left); cn.right = toClient(n.right);
+      return cn;
+    }
+    return {
+      expression: expr, result: Number.isInteger(res) ? res : Math.round(res * 10000) / 10000,
+      prefix: prefix.join(' '), postfix: postfix.join(' '),
+      bytecode, three_address_code: ir, treeNode: toClient(ast)
+    };
+  } catch (e) { return { error: e.message }; }
+}
+
+function localBenchmark(sequential) {
+  const sizes = [50, 150, 300, 500, 750];
+  const results = sizes.map(n => {
+    const keys = Array.from({ length: n }, (_, i) => i + 1);
+    if (!sequential) {
+      for (let i = keys.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [keys[i], keys[j]] = [keys[j], keys[i]];
+      }
+    }
+    const t0 = performance.now();
+    let bstRoot = null, maxD = 0;
+    for (const k of keys) {
+      const node = { val: k, left: null, right: null };
+      if (!bstRoot) { bstRoot = node; maxD = 1; continue; }
+      let c = bstRoot, d = 1;
+      while (true) {
+        d++;
+        if (k < c.val) { if (!c.left) { c.left = node; break; } c = c.left; }
+        else if (k > c.val) { if (!c.right) { c.right = node; break; } c = c.right; }
+        else break;
+      }
+      if (d > maxD) maxD = d;
+    }
+    const bstMs = Math.round((performance.now() - t0) * 1000) / 1000;
+    let bstCmp = 0;
+    for (const k of keys) {
+      let c = bstRoot;
+      while (c) { bstCmp++; if (c.val === k) break; c = k < c.val ? c.left : c.right; }
+    }
+    const t1 = performance.now();
+    let avlRoot = null;
+    for (const k of keys) [avlRoot] = localAvlInsert(avlRoot, k);
+    const avlMs = Math.round((performance.now() - t1) * 1000) / 1000;
+    let avlCmp = 0;
+    for (const k of keys) {
+      let c = avlRoot;
+      while (c) { avlCmp++; if (c.val === k) break; c = k < c.val ? c.left : c.right; }
+    }
+    return {
+      n, bst_height: maxD, avl_height: avlRoot ? avlRoot.height : 0,
+      theoretical_log2: Math.round((Math.log2(n) + 1) * 10) / 10,
+      bst_insert_ms: bstMs, avl_insert_ms: avlMs,
+      bst_avg_search_cmp: Math.round((bstCmp / n) * 10) / 10,
+      avl_avg_search_cmp: Math.round((avlCmp / n) * 10) / 10
+    };
+  });
+  return { workload: sequential ? 'Sequential (Sorted Worst-Case)' : 'Random Uniform Keys', results };
+}
+
+function dictToClientTree(d, edgeLbl = '') {
+  if (!d || d.val === undefined || d.val === null) return null;
+  const n = new ClientNode(d.val, {
+    height: d.height || 1, balance: d.balance || 0,
+    addr: d.addr, left_addr: d.left_addr, right_addr: d.right_addr,
+    sizeof: d.sizeof || 24, edgeLabel: edgeLbl, isLeaf: d.is_leaf || (!d.left && !d.right)
+  });
+  n.left = dictToClientTree(d.left, d.is_leaf !== undefined ? '0' : '');
+  n.right = dictToClientTree(d.right, d.is_leaf !== undefined ? '1' : '');
+  return n;
+}
+
+function computeTreeLayout(root) {
+  const pos = {};
+  const H = 68, V = 84;
+  function getW(n) { return !n ? 0 : Math.max(1, getW(n.left) + getW(n.right)); }
+  function assign(n, d, l, r) {
+    if (!n) return;
+    const m = (l + r) / 2;
+    pos[n.id] = { x: m, y: d * V + 75 };
+    assign(n.left, d + 1, l, m);
+    assign(n.right, d + 1, m, r);
+  }
+  assign(root, 0, 0, Math.max(getW(root), 1) * H);
+  return pos;
+}
+
+function collectNodes(n, out = []) {
+  if (!n) return out;
+  out.push(n); collectNodes(n.left, out); collectNodes(n.right, out);
+  return out;
+}
+
+function collectEdges(n, pos, out = []) {
+  if (!n) return out;
+  if (n.left && pos[n.left.id]) {
+    out.push({ from: pos[n.id], to: pos[n.left.id], label: n.left.edgeLabel || '' });
+    collectEdges(n.left, pos, out);
+  }
+  if (n.right && pos[n.right.id]) {
+    out.push({ from: pos[n.id], to: pos[n.right.id], label: n.right.edgeLabel || '' });
+    collectEdges(n.right, pos, out);
+  }
+  return out;
+}
+
+function Toast({ msg, type, onDone }) {
+  useEffect(() => { const t = setTimeout(onDone, 2600); return () => clearTimeout(t); }, []);
+  return <div className={`toast ${type}`}>{msg}</div>;
+}
+
+/* =====================================================================
+   WHITE & BLUE INTERACTIVE DRAGGABLE SVG TREE CANVAS
+   ===================================================================== */
+function TreeCanvas({ root, currentVal, visitedVals, foundVals, nodePositions, onNodeMove, showTelemetry, selectedNodeId, onSelectNode }) {
+  const svgRef = useRef(null);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [dragId, setDragId] = useState(null);
+  const [isPanning, setIsPanning] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    if (!nodePositions || !Object.keys(nodePositions).length || !svgRef.current) return;
+    const xs = Object.values(nodePositions).map(p => p.x);
+    const ys = Object.values(nodePositions).map(p => p.y);
+    const midX = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const midY = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const r = svgRef.current.getBoundingClientRect();
+    setPan({ x: r.width / 2 - midX, y: Math.max(60, r.height / 2 - midY) });
+  }, [nodePositions]);
+
+  if (!root || !nodePositions || !Object.keys(nodePositions).length) {
+    return (
+      <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'.6rem',color:'var(--ink-3)'}}>
+        <div style={{width:48,height:48,borderRadius:12,background:'var(--blue-tint)',color:'var(--blue)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <Ico name="tree" size={24}/>
+        </div>
+        <div style={{fontWeight:700,color:'var(--ink)'}}>Canvas Empty</div>
+        <div style={{fontSize:'.83rem'}}>Insert a key or load a preset from the left panel</div>
+      </div>
+    );
+  }
+
+  const nodes = collectNodes(root);
+  const edges = collectEdges(root, nodePositions);
+
+  const getNodeStyle = (n) => {
+    if (foundVals?.includes(n.val)) {
+      return { fill: '#059669', stroke: '#047857', text: '#FFFFFF', sw: '2.5' };
+    }
+    if (n.val === currentVal) {
+      return { fill: '#1D4ED8', stroke: '#1E3A8A', text: '#FFFFFF', sw: '3' };
+    }
+    if (visitedVals?.includes(n.val)) {
+      return { fill: '#DBEAFE', stroke: '#2563EB', text: '#1E3A8A', sw: '2.2' };
+    }
+    if (Math.abs(n.balance || 0) > 1) {
+      return { fill: '#FFFBEB', stroke: '#D97706', text: '#92400E', sw: '2.4' };
+    }
+    if (n.id === selectedNodeId) {
+      return { fill: '#EFF6FF', stroke: '#1D4ED8', text: '#1E3A8A', sw: '3' };
+    }
+    if (n.isLeaf && n.edgeLabel) {
+      return { fill: '#EFF6FF', stroke: '#3B82F6', text: '#1E40AF', sw: '2' };
+    }
+    return { fill: '#FFFFFF', stroke: '#94A3B8', text: '#0F172A', sw: '2' };
+  };
+
+  return (
+    <div style={{width:'100%',height:'100%',position:'relative'}}>
+      <div className="canvas-toolbar">
+        <button onClick={() => setZoom(z => Math.min(z + 0.15, 2.2))} title="Zoom In">+</button>
+        <button onClick={() => setZoom(z => Math.max(z - 0.15, 0.35))} title="Zoom Out">-</button>
+        <button onClick={() => setZoom(1)} title="Reset Zoom">100%</button>
+      </div>
+      <svg
+        ref={svgRef}
+        id="canvas-bg"
+        style={{width:'100%',height:'100%',display:'block'}}
+        onPointerDown={(e) => {
+          if (e.target.tagName === 'svg' || e.target.id === 'canvas-bg') {
+            setIsPanning(true);
+            setDragStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
+          }
+        }}
+        onPointerMove={(e) => {
+          if (dragId) {
+            const rect = svgRef.current.getBoundingClientRect();
+            onNodeMove(dragId, (e.clientX - rect.left - pan.x) / zoom, (e.clientY - rect.top - pan.y) / zoom);
+          } else if (isPanning) {
+            setPan({ x: e.clientX - dragStart.x, y: e.clientY - dragStart.y });
+          }
+        }}
+        onPointerUp={() => { setDragId(null); setIsPanning(false); }}
+      >
+        <g transform={`translate(${pan.x},${pan.y}) scale(${zoom})`}>
+          {edges.map((e, idx) => {
+            const mx = (e.from.x + e.to.x) / 2, my = (e.from.y + e.to.y) / 2;
+            return (
+              <g key={idx}>
+                <line x1={e.from.x} y1={e.from.y} x2={e.to.x} y2={e.to.y} stroke="#CBD5E1" strokeWidth="2.2" />
+                {e.label && (
+                  <g transform={`translate(${mx},${my})`}>
+                    <circle r="9" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="1.4"/>
+                    <text textAnchor="middle" dominantBaseline="central" fill="#1D4ED8" fontSize="10" fontWeight="700">{e.label}</text>
+                  </g>
+                )}
+              </g>
+            );
+          })}
+
+          {nodes.map(n => {
+            const p = nodePositions[n.id];
+            if (!p) return null;
+            const st = getNodeStyle(n);
+            const labelStr = String(n.val);
+            const r = labelStr.length > 3 ? 27 : 22;
+            return (
+              <g
+                key={n.id}
+                transform={`translate(${p.x},${p.y})`}
+                style={{cursor: dragId === n.id ? 'grabbing' : 'grab'}}
+                onPointerDown={(e) => { e.stopPropagation(); setDragId(n.id); onSelectNode && onSelectNode(n); }}
+              >
+                {n.id === selectedNodeId && <circle r={r + 5} fill="none" stroke="#93C5FD" strokeWidth="2" />}
+                <circle r={r} fill={st.fill} stroke={st.stroke} strokeWidth={st.sw} />
+                <text textAnchor="middle" dominantBaseline="central" fill={st.text} fontSize={labelStr.length > 4 ? '10.5' : '12.5'} fontWeight="700" style={{pointerEvents:'none'}}>
+                  {labelStr}
+                </text>
+                {showTelemetry && (
+                  <g transform={`translate(0, ${r + 12})`}>
+                    <rect x="-26" y="-8" width="52" height="15" rx="4" fill="#FFFFFF" stroke={Math.abs(n.balance) > 1 ? '#D97706' : '#E2E8F0'} strokeWidth="1"/>
+                    <text textAnchor="middle" dominantBaseline="central" fill={Math.abs(n.balance) > 1 ? '#B45309' : '#475569'} fontSize="9.5" fontFamily="monospace" fontWeight="600">
+                      h:{n.height} b:{n.balance >= 0 ? `+${n.balance}` : n.balance}
+                    </text>
+                  </g>
+                )}
+              </g>
+            );
+          })}
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+/* =====================================================================
+   COMPACT INLINE STUDY NOTES (SHORT FONT INSIDE TREE LAB SIDEBAR)
+   ===================================================================== */
+function InlineStudyNotes() {
+  const [notes, setNotes] = useState(() => {
+    try { const s = localStorage.getItem('treewise_inline_notes_v1'); if (s) return JSON.parse(s); } catch (e) {}
+    return {
+      viva: '• Left < Root < Right.\n• Sorted numbers make a basic tree slow (one straight line).\n• AVL auto-balances so searching 1,000 items takes only ~10 steps.',
+      traversals: '• Inorder (L-Root-R): Prints sorted numbers.\n• Preorder (Root-L-R): Copies structure top-down.\n• Postorder (L-R-Root): Solves/deletes bottom-up.\n• Level Order: Visits row by row.',
+      custom: ''
+    };
+  });
+  const [tab, setTab] = useState('viva');
+  const [savedAt, setSavedAt] = useState('Auto-saved');
+
+  const updateText = (val) => {
+    const next = { ...notes, [tab]: val };
+    setNotes(next);
+    setSavedAt('Saved');
+    try { localStorage.setItem('treewise_inline_notes_v1', JSON.stringify(next)); } catch (e) {}
+  };
+
+  return (
+    <div className="vp-sec">
+      <div className="vp-title">
+        <span>Study Notes (Quick Reference)</span>
+        <span style={{fontSize:'.66rem',color:'var(--green)',fontWeight:600,textTransform:'none'}}>{savedAt}</span>
+      </div>
+      <div className="inline-notes-wrap">
+        <div className="inline-notes-tabs">
+          <button className={`inline-note-chip ${tab === 'viva' ? 'active' : ''}`} onClick={() => setTab('viva')}>Key Notes</button>
+          <button className={`inline-note-chip ${tab === 'traversals' ? 'active' : ''}`} onClick={() => setTab('traversals')}>Visit Rules</button>
+          <button className={`inline-note-chip ${tab === 'custom' ? 'active' : ''}`} onClick={() => setTab('custom')}>My Scratchpad</button>
+        </div>
+        <textarea
+          className="inline-notes-ta"
+          value={notes[tab]}
+          onChange={e => updateText(e.target.value)}
+          placeholder="Jot down definitions, examples, or presentation reminders here..."
+        />
+        <div className="inline-notes-meta">
+          <span>{(notes[tab] || '').length} chars</span>
+          <span>Saved in browser</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   TREE LAB WORKSPACE
+   ===================================================================== */
+function VisualizerPage({ serverOnline, labState, setLabState, showCues }) {
+  const [labMode, setLabMode] = useState('avl');
+  const [root, setRoot] = useState(null);
+  const [positions, setPositions] = useState({});
+  const [metrics, setMetrics] = useState(computeLocalMetrics(null));
+  const [rotations, setRotations] = useState([]);
+  const [selectedNode, setSelectedNode] = useState(null);
+  const [showTelemetry, setShowTelemetry] = useState(true);
+
+  const [insertVal, setInsertVal] = useState('');
+  const [deleteVal, setDeleteVal] = useState('');
+  const [searchVal, setSearchVal] = useState('');
+  const [steps, setSteps] = useState([]);
+  const [stepIdx, setStepIdx] = useState(-1);
+  const [travName, setTravName] = useState('');
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [playSpeed, setPlaySpeed] = useState(650);
+  const [currentVal, setCurrentVal] = useState(null);
+  const [visitedVals, setVisitedVals] = useState([]);
+  const [foundVals, setFoundVals] = useState([]);
+
+  const [huffText, setHuffText] = useState('TREEWISE DATA COMPRESSION ENGINE');
+  const [huffData, setHuffData] = useState(null);
+
+  const [astExpr, setAstExpr] = useState('(12 + 8) * (5 - 2) / 3');
+  const [astData, setAstData] = useState(null);
+
+  const [toast, setToast] = useState(null);
+  const showToast = (msg, type = 'info') => setToast({ msg, type, key: Date.now() });
+
+  // Auto-play traversal timer
+  useEffect(() => {
+    if (!isPlaying || !steps.length) return;
+    if (stepIdx >= steps.length - 1) {
+      setIsPlaying(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      const ni = stepIdx + 1;
+      setStepIdx(ni);
+      setCurrentVal(steps[ni]?.current ?? null);
+      setVisitedVals(steps[ni]?.visited ?? []);
+    }, playSpeed);
+    return () => clearTimeout(timer);
+  }, [isPlaying, stepIdx, steps, playSpeed]);
+
+  const applyTree = (newRoot, newMetrics = null, rots = null) => {
+    setRoot(newRoot);
+    setSelectedNode(newRoot);
+    setPositions(newRoot ? computeTreeLayout(newRoot) : {});
+    const m = newMetrics || computeLocalMetrics(newRoot);
+    setMetrics(m);
+    if (rots !== null) setRotations(rots);
+    setLabState(prev => ({ ...prev, metrics: m, mode: labMode, rotations: rots !== null ? rots : prev.rotations }));
+  };
+
+  const resetTrav = () => {
+    setIsPlaying(false);
+    setSteps([]); setStepIdx(-1); setTravName('');
+    setCurrentVal(null); setVisitedVals([]); setFoundVals([]);
+  };
+
+  const loadPreset = async (presetName, targetMode = labMode) => {
+    const mode = (targetMode === 'bst' || targetMode === 'avl') ? targetMode : 'avl';
+    if (serverOnline) {
+      try {
+        const res = await fetch('/api/preset', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ preset: presetName, mode })
+        });
+        if (res.ok) {
+          const d = await res.json();
+          applyTree(dictToClientTree(d.tree), d.metrics, d.rotations_triggered || []);
+          resetTrav();
+          showToast(`Loaded '${presetName}' (${mode.toUpperCase()})`, 'success');
+          return;
+        }
+      } catch (e) {}
+    }
+    const presets = {
+      classic: [50, 30, 70, 20, 40, 60, 80],
+      balanced: [50, 25, 75, 12, 37, 62, 87],
+      skewed: [10, 20, 30, 40, 50, 60, 70],
+      avl_lr_demo: [30, 10, 20, 50, 40]
+    };
+    let r = null, rots = [];
+    for (const v of (presets[presetName] || presets.classic)) {
+      if (mode === 'avl') [r, rots] = localAvlInsert(r, v, rots);
+      else r = localBstInsert(r, v);
+    }
+    applyTree(r, null, rots);
+    resetTrav();
+    showToast(`Loaded '${presetName}' (${mode.toUpperCase()})`, 'info');
+  };
+
+  const switchMode = async (newMode) => {
+    setLabMode(newMode);
+    resetTrav();
+    if (newMode === 'bst' || newMode === 'avl') {
+      await loadPreset(newMode === 'avl' ? 'skewed' : 'classic', newMode);
+    } else if (newMode === 'huffman') {
+      runHuffman(huffText);
+    } else if (newMode === 'ast') {
+      runAST(astExpr);
+    }
+  };
+
+  useEffect(() => { loadPreset('classic', 'avl'); }, [serverOnline]);
+
+  const doInsert = async () => {
+    const v = parseInt(insertVal, 10);
+    if (isNaN(v)) { showToast('Enter an integer key', 'error'); return; }
+    if (serverOnline) {
+      try {
+        const res = await fetch('/api/insert', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ val: v, mode: labMode })
+        });
+        if (res.ok) {
+          const d = await res.json();
+          const newRots = d.rotations_triggered || [];
+          applyTree(dictToClientTree(d.tree), d.metrics, [...rotations, ...newRots].slice(-12));
+          setInsertVal(''); resetTrav();
+          showToast(newRots.length ? `${newRots[0].type} @ ${newRots[0].pivot}` : `Inserted ${v}`, 'success');
+          return;
+        }
+      } catch (e) {}
+    }
+    let nr = root, newRots = [];
+    if (labMode === 'avl') [nr, newRots] = localAvlInsert(root, v, []);
+    else nr = localBstInsert(root, v);
+    applyTree(nr, null, [...rotations, ...newRots].slice(-12));
+    setInsertVal(''); resetTrav();
+    showToast(newRots.length ? `${newRots[0].type} @ ${newRots[0].pivot}` : `Inserted ${v}`, 'success');
+  };
+
+  const doDelete = async () => {
+    const v = parseInt(deleteVal, 10);
+    if (isNaN(v)) { showToast('Enter an integer key', 'error'); return; }
+    if (serverOnline) {
+      try {
+        const res = await fetch('/api/delete', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ val: v, mode: labMode })
+        });
+        if (res.ok) {
+          const d = await res.json();
+          const newRots = d.rotations_triggered || [];
+          applyTree(dictToClientTree(d.tree), d.metrics, [...rotations, ...newRots].slice(-12));
+          setDeleteVal(''); resetTrav();
+          showToast(`Deleted ${v}`, 'success');
+          return;
+        }
+      } catch (e) {}
+    }
+    let nr = root, newRots = [];
+    if (labMode === 'avl') [nr, newRots] = localAvlDelete(root, v, []);
+    else nr = localBstDelete(root, v);
+    applyTree(nr, null, [...rotations, ...newRots].slice(-12));
+    setDeleteVal(''); resetTrav();
+    showToast(`Deleted ${v}`, 'success');
+  };
+
+  const doSearch = async () => {
+    const v = parseInt(searchVal, 10);
+    if (isNaN(v) || !root) { showToast('Enter a key to search', 'error'); return; }
+    const path = []; let cur = root;
+    while (cur) { path.push(cur.val); if (v === cur.val) break; cur = v < cur.val ? cur.left : cur.right; }
+    if (path[path.length - 1] === v) {
+      setFoundVals([v]); setVisitedVals(path.slice(0, -1));
+      showToast(`Found ${v} in ${path.length} comparisons`, 'success');
+    } else {
+      setVisitedVals(path); setFoundVals([]);
+      showToast(`${v} not found (${path.length} comparisons)`, 'error');
+    }
+  };
+
+  const runTraversal = async (type) => {
+    if (!root) { showToast('Tree is empty', 'error'); return; }
+    setIsPlaying(false);
+    if (serverOnline && (labMode === 'bst' || labMode === 'avl')) {
+      try {
+        const res = await fetch(`/api/traverse?type=${type}`);
+        if (res.ok) {
+          const d = await res.json();
+          setSteps(d.steps); setStepIdx(0); setTravName(type);
+          setCurrentVal(d.steps[0]?.current ?? null);
+          setVisitedVals(d.steps[0]?.visited ?? []);
+          setFoundVals([]);
+          return;
+        }
+      } catch (e) {}
+    }
+    const order = [];
+    if (type === 'inorder') { const f = n => { if (!n) return; f(n.left); order.push(n.val); f(n.right); }; f(root); }
+    else if (type === 'preorder') { const f = n => { if (!n) return; order.push(n.val); f(n.left); f(n.right); }; f(root); }
+    else if (type === 'postorder') { const f = n => { if (!n) return; f(n.left); f(n.right); order.push(n.val); }; f(root); }
+    else { const q = [root]; while (q.length) { const c = q.shift(); order.push(c.val); if (c.left) q.push(c.left); if (c.right) q.push(c.right); } }
+    const s = order.map((v, idx) => ({ current: v, visited: order.slice(0, idx + 1), msg: `Step ${idx + 1}/${order.length}: Visit ${v}` }));
+    setSteps(s); setStepIdx(0); setTravName(type);
+    setCurrentVal(s[0]?.current ?? null); setVisitedVals(s[0]?.visited ?? []);
+  };
+
+  const runHuffman = async (txt) => {
+    if (serverOnline) {
+      try {
+        const res = await fetch('/api/huffman', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: txt })
+        });
+        const d = await res.json();
+        if (res.ok) {
+          setHuffData(d);
+          applyTree(dictToClientTree(d.tree), null, []);
+          showToast(`Compressed ${d.original_bits}b to ${d.compressed_bits}b (${d.savings_pct}% saved)`, 'success');
+          return;
+        } else { showToast(d.message, 'error'); return; }
+      } catch (e) {}
+    }
+    const d = localHuffman(txt);
+    if (d.error) { showToast(d.error, 'error'); return; }
+    setHuffData(d);
+    applyTree(d.treeNode, null, []);
+    showToast(`Compressed ${d.original_bits}b to ${d.compressed_bits}b (${d.savings_pct}% saved)`, 'success');
+  };
+
+  const runAST = async (expr) => {
+    if (serverOnline) {
+      try {
+        const res = await fetch('/api/ast', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ expr })
+        });
+        const d = await res.json();
+        if (res.ok) {
+          setAstData(d);
+          applyTree(dictToClientTree(d.tree), null, []);
+          showToast(`Evaluated AST = ${d.result}`, 'success');
+          return;
+        } else { showToast(d.message, 'error'); return; }
+      } catch (e) {}
+    }
+    const d = localExpressionAST(expr);
+    if (d.error) { showToast(d.error, 'error'); return; }
+    setAstData(d);
+    applyTree(d.treeNode, null, []);
+    showToast(`Evaluated AST = ${d.result}`, 'success');
+  };
+
+  const stepF = () => { setIsPlaying(false); const ni = Math.min(stepIdx + 1, steps.length - 1); setStepIdx(ni); setCurrentVal(steps[ni]?.current ?? null); setVisitedVals(steps[ni]?.visited ?? []); };
+  const stepB = () => { setIsPlaying(false); const ni = Math.max(stepIdx - 1, 0); setStepIdx(ni); setCurrentVal(steps[ni]?.current ?? null); setVisitedVals(steps[ni]?.visited ?? []); };
+  const curStep = steps[stepIdx] || null;
+  const isTreeMode = labMode === 'bst' || labMode === 'avl';
+  const cue = VIVA_NOTES[labMode];
+
+  return (
+    <div className="viz-page">
+      {toast && <Toast key={toast.key} msg={toast.msg} type={toast.type} onDone={() => setToast(null)} />}
+
+      <div className="viz-panel">
+        <div className="vp-sec">
+          <div className="vp-title"><span>1. Choose What to Explore</span></div>
+          <div className="mode-tabs">
+            <button className={`mode-tab ${labMode === 'avl' ? 'active' : ''}`} onClick={() => switchMode('avl')}>Auto-Balanced (AVL)</button>
+            <button className={`mode-tab ${labMode === 'bst' ? 'active' : ''}`} onClick={() => switchMode('bst')}>Basic Tree (BST)</button>
+            <button className={`mode-tab ${labMode === 'huffman' ? 'active' : ''}`} onClick={() => switchMode('huffman')}>Text Compressor</button>
+            <button className={`mode-tab ${labMode === 'ast' ? 'active' : ''}`} onClick={() => switchMode('ast')}>Math Formula Tree</button>
+          </div>
+        </div>
+
+        {isTreeMode && (
+          <>
+            <div className="vp-sec">
+              <div className="vp-title">
+                <span>2. Preloaded Examples</span>
+                <label style={{display:'flex',alignItems:'center',gap:4,cursor:'pointer',color:'var(--ink-2)',textTransform:'none',fontWeight:500}}>
+                  <input type="checkbox" checked={showTelemetry} onChange={e => setShowTelemetry(e.target.checked)} /> Height / Tilt
+                </label>
+              </div>
+              <div className="vbtn-grid2">
+                <button className="vbtn vbtn-ghost" onClick={() => loadPreset('classic')}>Classic Tree</button>
+                <button className="vbtn vbtn-ghost" onClick={() => loadPreset('skewed')}>10..70 Sorted</button>
+                <button className="vbtn vbtn-ghost" onClick={() => loadPreset('avl_lr_demo')}>Zig-Zag Case</button>
+                <button className="vbtn vbtn-ghost" onClick={() => loadPreset('balanced')}>Balanced</button>
+              </div>
+            </div>
+
+            <div className="vp-sec">
+              <div className="vp-title"><span>3. Edit or Search Numbers</span></div>
+              <div className="vp-row">
+                <input type="number" className="vp-inp" placeholder="Add a number (e.g. 25)" value={insertVal} onChange={e => setInsertVal(e.target.value)} onKeyDown={e => e.key === 'Enter' && doInsert()} />
+                <button className="vbtn vbtn-primary" onClick={doInsert}>+ Add</button>
+              </div>
+              <div className="vp-row">
+                <input type="number" className="vp-inp" placeholder="Remove a number" value={deleteVal} onChange={e => setDeleteVal(e.target.value)} onKeyDown={e => e.key === 'Enter' && doDelete()} />
+                <button className="vbtn vbtn-red" onClick={doDelete}>Remove</button>
+              </div>
+              <div className="vp-row" style={{marginBottom:0}}>
+                <input type="number" className="vp-inp" placeholder="Find a number" value={searchVal} onChange={e => setSearchVal(e.target.value)} onKeyDown={e => e.key === 'Enter' && doSearch()} />
+                <button className="vbtn vbtn-green" onClick={doSearch}>Find</button>
+              </div>
+            </div>
+
+            <div className="vp-sec">
+              <div className="vp-title"><span>4. Tree Health &amp; Speed (Metrics)</span></div>
+              <div className="metric-grid">
+                <div className="metric-tile">
+                  <div className="metric-lbl">Levels / Ideal</div>
+                  <div className="metric-val" style={{color: metrics.is_avl_balanced ? 'var(--green)' : 'var(--amber)'}}>
+                    {metrics.height} / {metrics.optimal_height}
+                  </div>
+                </div>
+                <div className="metric-tile">
+                  <div className="metric-lbl">Balance Score</div>
+                  <div className="metric-val">{metrics.balance_efficiency_pct}%</div>
+                </div>
+                <div className="metric-tile">
+                  <div className="metric-lbl">Shape Status</div>
+                  <div className="metric-val" style={{color: metrics.is_avl_balanced ? 'var(--green)' : 'var(--red)'}}>
+                    {metrics.is_avl_balanced ? 'BALANCED' : 'LOPSIDED'}
+                  </div>
+                </div>
+                <div className="metric-tile">
+                  <div className="metric-lbl">Memory Used</div>
+                  <div className="metric-val">{metrics.total_heap_bytes} B</div>
+                </div>
+              </div>
+            </div>
+
+            {labMode === 'avl' && rotations.length > 0 && (
+              <div className="vp-sec">
+                <div className="vp-title"><span>Auto-Balance Shifts (Rotations)</span></div>
+                <div className="rot-log">
+                  {rotations.slice(-4).reverse().map((r, i) => (
+                    <div key={i} className="rot-item">
+                      <strong>{r.type}</strong> @ <code>{r.pivot}</code><br/>
+                      <span>{r.reason}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="vp-sec">
+              <div className="vp-title">
+                <span>5. Step Traversal (Visit Order)</span>
+                {steps.length > 0 && (
+                  <select value={playSpeed} onChange={e => setPlaySpeed(Number(e.target.value))} style={{fontSize:'.72rem',border:'1px solid var(--border)',borderRadius:4,padding:'1px 4px',background:'var(--surface)'}}>
+                    <option value={1000}>Slow</option>
+                    <option value={650}>Normal</option>
+                    <option value={300}>Fast</option>
+                  </select>
+                )}
+              </div>
+              <div className="vbtn-grid2" style={{marginBottom:'.45rem'}}>
+                <button className={`vbtn ${travName === 'inorder' ? 'vbtn-primary' : 'vbtn-ghost'}`} onClick={() => runTraversal('inorder')} title="Left -> Root -> Right (Sorted)">Inorder (Sorted)</button>
+                <button className={`vbtn ${travName === 'preorder' ? 'vbtn-primary' : 'vbtn-ghost'}`} onClick={() => runTraversal('preorder')} title="Root -> Left -> Right">Preorder (Top)</button>
+                <button className={`vbtn ${travName === 'postorder' ? 'vbtn-primary' : 'vbtn-ghost'}`} onClick={() => runTraversal('postorder')} title="Left -> Right -> Root">Postorder (Bottom)</button>
+                <button className={`vbtn ${travName === 'levelorder' ? 'vbtn-primary' : 'vbtn-ghost'}`} onClick={() => runTraversal('levelorder')} title="Row by Row">Row by Row</button>
+              </div>
+              {steps.length > 0 && (
+                <>
+                  <div className="step-bar">
+                    <button onClick={stepB} disabled={stepIdx <= 0}>Prev</button>
+                    <button className="play-btn" onClick={() => setIsPlaying(p => !p)}>
+                      {isPlaying ? 'Pause' : 'Play'}
+                    </button>
+                    <button onClick={stepF} disabled={stepIdx >= steps.length - 1}>Next</button>
+                  </div>
+                  <div className="step-info-box">{curStep?.msg} ({stepIdx + 1}/{steps.length})</div>
+                  <div className="order-wrap">
+                    {(curStep?.visited || []).map((v, i) => (
+                      <span key={i} className={`ord-node ${v === curStep.current ? 'cur' : 'done'}`}>{v}</span>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
+            {selectedNode && (
+              <div className="vp-sec">
+                <div className="vp-title"><span>Selected Item Memory (C Struct)</span></div>
+                <div className="ptr-card">
+                  <div><strong>Node #{selectedNode.val}</strong> stored at {selectedNode.addr}</div>
+                  <div>Levels below: {selectedNode.height} | Left/Right tilt: {selectedNode.balance}</div>
+                  <div>Left link: {selectedNode.left_addr} | Right link: {selectedNode.right_addr}</div>
+                  <div>Memory size: {selectedNode.sizeof} bytes per node</div>
+                </div>
+              </div>
+            )}
+
+            <InlineStudyNotes />
+          </>
+        )}
+
+        {labMode === 'huffman' && (
+          <>
+            <div className="vp-sec">
+              <div className="vp-title"><span>Shrink Text (Huffman Compression)</span></div>
+              <textarea className="vp-inp" rows="3" value={huffText} onChange={e => setHuffText(e.target.value)} placeholder="Type any sentence to shrink..."/>
+              <div className="vbtn-grid2" style={{marginTop:'.4rem'}}>
+                <button className="vbtn vbtn-primary" onClick={() => runHuffman(huffText)}>Compress Text</button>
+                <button className="vbtn vbtn-ghost" onClick={() => { const s = 'ATCGATCGATCGAAATCG'; setHuffText(s); runHuffman(s); }}>DNA Sample</button>
+              </div>
+            </div>
+            {huffData && (
+              <>
+                <div className="vp-sec">
+                  <div className="vp-title"><span>Size Comparison</span></div>
+                  <div className="metric-grid">
+                    <div className="metric-tile"><div className="metric-lbl">Normal Size</div><div className="metric-val">{huffData.original_bits} bits</div></div>
+                    <div className="metric-tile"><div className="metric-lbl">Shrunk Size</div><div className="metric-val" style={{color:'var(--green)'}}>{huffData.compressed_bits} bits</div></div>
+                    <div className="metric-tile"><div className="metric-lbl">Space Saved</div><div className="metric-val" style={{color:'var(--blue)'}}>{huffData.savings_pct}%</div></div>
+                    <div className="metric-tile"><div className="metric-lbl">Avg Bits/Letter</div><div className="metric-val">{huffData.avg_bits_per_char}</div></div>
+                  </div>
+                </div>
+                <div className="vp-sec">
+                  <div className="vp-title"><span>Short 0/1 Letter Codes</span></div>
+                  <div className="output-box" style={{marginBottom:'.5rem'}}>
+                    <strong style={{color:'var(--blue-dark)'}}>Compressed 0/1s:</strong> {huffData.encoded_preview}<br/>
+                    <strong style={{color:'var(--green)'}}>Unpacks Back Exact Text:</strong> {huffData.decoded_verified ? 'YES (100% Lossless)' : 'ERROR'}
+                  </div>
+                  <table className="mini-table">
+                    <thead><tr><th>Letter</th><th>Count</th><th>Code</th></tr></thead>
+                    <tbody>
+                      {huffData.table.slice(0, 8).map((r, i) => (
+                        <tr key={i}><td>{r.char}</td><td>{r.freq}</td><td style={{color:'var(--blue)',fontWeight:700}}>{r.code}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+            <InlineStudyNotes />
+          </>
+        )}
+
+        {labMode === 'ast' && (
+          <>
+            <div className="vp-sec">
+              <div className="vp-title"><span>Math Formula Breakdown (AST)</span></div>
+              <input className="vp-inp" value={astExpr} onChange={e => setAstExpr(e.target.value)} onKeyDown={e => e.key === 'Enter' && runAST(astExpr)} placeholder="e.g. (3 + 5) * (10 - 2)"/>
+              <div className="vbtn-grid2" style={{marginTop:'.4rem'}}>
+                <button className="vbtn vbtn-primary" onClick={() => runAST(astExpr)}>Solve &amp; Draw</button>
+                <button className="vbtn vbtn-ghost" onClick={() => { const ex = '3^2 + (18 - 6) / 3'; setAstExpr(ex); runAST(ex); }}>Power Example</button>
+              </div>
+            </div>
+            {astData && (
+              <>
+                <div className="vp-sec">
+                  <div className="vp-title"><span>Answer &amp; Math Order</span></div>
+                  <div className="metric-grid" style={{marginBottom:'.5rem'}}>
+                    <div className="metric-tile"><div className="metric-lbl">Final Answer</div><div className="metric-val" style={{color:'var(--green)'}}>{astData.result}</div></div>
+                    <div className="metric-tile"><div className="metric-lbl">Steps Needed</div><div className="metric-val">{astData.three_address_code.length} steps</div></div>
+                  </div>
+                  <div className="output-box">
+                    <div><strong style={{color:'var(--blue-dark)'}}>Operator First (Prefix):</strong> {astData.prefix}</div>
+                    <div><strong style={{color:'var(--blue-dark)'}}>Calculator Order (Postfix):</strong> {astData.postfix}</div>
+                  </div>
+                </div>
+                <div className="vp-sec">
+                  <div className="vp-title"><span>Computer Step-by-Step Code</span></div>
+                  <div className="output-box">
+                    <div style={{color:'var(--ink-3)',marginBottom:4}}>// Step-by-step temporary values</div>
+                    {astData.three_address_code.map((l, i) => <div key={i}>{l}</div>)}
+                    <div style={{color:'var(--blue-dark)',marginTop:6,marginBottom:4}}>// Calculator stack instructions</div>
+                    {astData.bytecode.map((l, i) => <div key={i}>{l}</div>)}
+                  </div>
+                </div>
+              </>
+            )}
+            <InlineStudyNotes />
+          </>
+        )}
+      </div>
+
+      {/* CANVAS */}
+      <div className="viz-canvas-wrap">
+        <div className="canvas-top-left">
+          <div className="canvas-hint-pill">
+            {labMode === 'huffman' ? '0 = Left Branch | 1 = Right Branch | Drag nodes' :
+             labMode === 'ast' ? 'Operator Precedence AST | Drag nodes' :
+             'Click any node for C struct telemetry | Drag nodes or pan canvas'}
+          </div>
+          {showCues && cue && (
+            <div className="presenter-cue-bar">
+              <div className="presenter-cue-hdr"><span>{cue.title}</span><span>Viva Cue</span></div>
+              <ul>
+                {cue.points.map((pt, i) => <li key={i}>{pt}</li>)}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        <TreeCanvas
+          root={root}
+          currentVal={currentVal}
+          visitedVals={visitedVals}
+          foundVals={foundVals}
+          nodePositions={positions}
+          onNodeMove={(id, x, y) => setPositions(p => ({ ...p, [id]: { x, y } }))}
+          showTelemetry={isTreeMode && showTelemetry}
+          selectedNodeId={selectedNode?.id}
+          onSelectNode={setSelectedNode}
+        />
+
+        <div className="canvas-legend">
+          <div className="leg-item"><div className="leg-dot" style={{background:'#FFFFFF',border:'2px solid #94A3B8'}}/>Node</div>
+          <div className="leg-item"><div className="leg-dot" style={{background:'#1D4ED8'}}/>Active</div>
+          <div className="leg-item"><div className="leg-dot" style={{background:'#DBEAFE',border:'1.5px solid #2563EB'}}/>Visited</div>
+          <div className="leg-item"><div className="leg-dot" style={{background:'#059669'}}/>Target</div>
+          <div className="leg-item"><div className="leg-dot" style={{background:'#FFFBEB',border:'1.5px solid #D97706'}}/>|BF| &gt; 1</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   BENCHMARKS PAGE
+   ===================================================================== */
+function BenchmarkPage({ serverOnline, setLabState, showCues }) {
+  const [seq, setSeq] = useState(true);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const run = async (isSeq = seq) => {
+    setLoading(true);
+    if (serverOnline) {
+      try {
+        const res = await fetch('/api/benchmark', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sequential: isSeq })
+        });
+        if (res.ok) {
+          const d = await res.json();
+          setData(d);
+          setLabState(p => ({ ...p, benchmark: d }));
+          setLoading(false);
+          return;
+        }
+      } catch (e) {}
+    }
+    const d = localBenchmark(isSeq);
+    setData(d);
+    setLabState(p => ({ ...p, benchmark: d }));
+    setLoading(false);
+  };
+
+  useEffect(() => { run(true); }, []);
+
+  const renderChart = (keyBST, keyAVL, title, yUnit) => {
+    if (!data) return null;
+    const rows = data.results;
+    const w = 480, h = 210, pad = 40;
+    const maxVal = Math.max(...rows.map(r => Math.max(r[keyBST], r[keyAVL])), 10);
+    const pt = (idx, val) => {
+      const x = pad + (idx / (rows.length - 1)) * (w - pad * 2);
+      const y = h - pad - (val / maxVal) * (h - pad * 1.6);
+      return `${x},${y}`;
+    };
+    return (
+      <div className="card">
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'.6rem'}}>
+          <h3 style={{fontSize:'.95rem'}}>{title}</h3>
+          <span style={{fontSize:'.72rem',color:'var(--ink-3)'}}>Unit: {yUnit}</span>
+        </div>
+        <svg viewBox={`0 0 ${w} ${h}`} style={{width:'100%',background:'#F8FAFC',borderRadius:8,border:'1px solid var(--border)'}}>
+          <line x1={pad} y1={h - pad} x2={w - pad} y2={h - pad} stroke="#CBD5E1" strokeWidth="1.5"/>
+          <line x1={pad} y1={20} x2={pad} y2={h - pad} stroke="#CBD5E1" strokeWidth="1.5"/>
+          <polyline fill="none" stroke="#DC2626" strokeWidth="2.6" points={rows.map((r, i) => pt(i, r[keyBST])).join(' ')}/>
+          <polyline fill="none" stroke="#1D4ED8" strokeWidth="2.6" points={rows.map((r, i) => pt(i, r[keyAVL])).join(' ')}/>
+          {rows.map((r, i) => {
+            const [bx, by] = pt(i, r[keyBST]).split(',');
+            const [ax, ay] = pt(i, r[keyAVL]).split(',');
+            return (
+              <g key={i}>
+                <circle cx={bx} cy={by} r="4" fill="#DC2626"/>
+                <circle cx={ax} cy={ay} r="4" fill="#1D4ED8"/>
+                <text x={bx} y={h - 16} textAnchor="middle" fill="#64748B" fontSize="10">N={r.n}</text>
+              </g>
+            );
+          })}
+          <rect x={pad + 10} y="10" width="132" height="40" rx="6" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1"/>
+          <circle cx={pad + 22} cy="23" r="4" fill="#DC2626"/>
+          <text x={pad + 32} y="26.5" fill="#0F172A" fontSize="10.5" fontWeight="600">Unbalanced BST</text>
+          <circle cx={pad + 22} cy="39" r="4" fill="#1D4ED8"/>
+          <text x={pad + 32} y="42.5" fill="#0F172A" fontSize="10.5" fontWeight="600">Self-Balancing AVL</text>
+        </svg>
+      </div>
+    );
+  };
+
+  return (
+    <div className="page-wrap">
+      <div className="sec-hdr">
+        <div className="eyebrow">Speed Comparison Experiment</div>
+        <h2>Why Auto-Balancing Matters (Basic Tree vs. AVL)</h2>
+        <p>Think of searching a sorted phonebook vs. flipping one page at a time. This experiment measures how fast a tree stays as data grows from 50 to 750 items.</p>
+      </div>
+
+      {showCues && (
+        <div className="viva-strip" style={{marginBottom:'1.25rem',marginTop:0}}>
+          <div className="viva-title"><Ico name="cue" size={13}/> Key Points for Faculty Presentation</div>
+          <ul className="viva-list">
+            <li><strong>Sorted Input Problem:</strong> Adding 1, 2, 3... in order makes a basic tree 750 levels tall (requiring ~375 steps on average to find a number).</li>
+            <li><strong>AVL Advantage:</strong> Auto-balancing keeps the height at just 10 levels for 750 items—finding any item takes under 9 checks.</li>
+            <li><strong>Real-World Impact:</strong> This is why modern databases (MySQL, PostgreSQL) and file systems always use balanced trees.</li>
+          </ul>
+        </div>
+      )}
+
+      <div style={{display:'flex',gap:'.55rem',flexWrap:'wrap',marginBottom:'1.25rem'}}>
+        <button className={`btn ${seq ? 'btn-blue' : 'btn-outline'}`} onClick={() => { setSeq(true); run(true); }}>
+          Sequential Input (Worst-Case)
+        </button>
+        <button className={`btn ${!seq ? 'btn-blue' : 'btn-outline'}`} onClick={() => { setSeq(false); run(false); }}>
+          Random Uniform Input
+        </button>
+        <button className="btn btn-soft" onClick={() => run(seq)} disabled={loading}>
+          {loading ? 'Running...' : 'Re-Run Experiment'}
+        </button>
+      </div>
+
+      <div className="grid-2" style={{marginBottom:'1.15rem'}}>
+        {renderChart('bst_height', 'avl_height', 'Tree Height Growth vs. N', 'levels')}
+        {renderChart('bst_avg_search_cmp', 'avl_avg_search_cmp', 'Avg Search Comparisons vs. N', 'comparisons')}
+      </div>
+
+      {data && (
+        <div className="card" style={{overflowX:'auto'}}>
+          <h3 style={{fontSize:'.95rem',marginBottom:'.35rem'}}>Measured Data — {data.workload}</h3>
+          <table className="data-table">
+            <thead>
+              <tr><th>N Keys</th><th>BST Height</th><th>AVL Height</th><th>log2(N)+1</th><th>BST Avg Cmp</th><th>AVL Avg Cmp</th><th>BST ms</th><th>AVL ms</th></tr>
+            </thead>
+            <tbody>
+              {data.results.map((r, i) => (
+                <tr key={i}>
+                  <td>{r.n}</td>
+                  <td style={{color: r.bst_height > r.avl_height * 3 ? 'var(--red)' : 'var(--ink)'}}>{r.bst_height}</td>
+                  <td style={{color:'var(--blue)',fontWeight:700}}>{r.avl_height}</td>
+                  <td>{r.theoretical_log2}</td>
+                  <td>{r.bst_avg_search_cmp}</td>
+                  <td style={{color:'var(--green)',fontWeight:700}}>{r.avl_avg_search_cmp}</td>
+                  <td>{r.bst_insert_ms}</td>
+                  <td>{r.avl_insert_ms}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* =====================================================================
+   LAB & QUIZ + REPORT EXPORT PAGE
+   ===================================================================== */
+const QUESTIONS = [
+  {
+    q: 'Inserting keys [30, 10, 20] into an empty AVL Tree triggers which rotation at root 30?',
+    opts: ['LL (Single Right Rotation)', 'RR (Single Left Rotation)', 'LR (Left-Right Double Rotation)', 'No rotation needed'],
+    ans: 2,
+    exp: '10 is in the left subtree of 30 (BF = +2), and 20 is inserted in the right child of 10, creating an LR zig-zag.'
+  },
+  {
+    q: 'Why does Huffman Coding construct a prefix-free binary tree instead of fixed 8-bit ASCII?',
+    opts: ['To guarantee O(1) lookup', 'So frequent symbols receive shorter bit codes without ambiguity', 'To balance node heights to log2(n)', 'To evaluate arithmetic precedence'],
+    ans: 1,
+    exp: 'Frequent symbols get shorter paths and all symbols sit at leaves, ensuring no codeword is a prefix of another.'
+  },
+  {
+    q: 'When deleting a BST node with TWO children, which replacement preserves the BST invariant?',
+    opts: ['Left child directly', 'Inorder Successor (min of right subtree)', 'Any leaf node', 'Root node'],
+    ans: 1,
+    exp: 'Replacing with the Inorder Successor keeps all left subtree keys smaller and right subtree keys larger.'
+  },
+  {
+    q: 'Which traversal on a Compiler Expression AST directly emits Reverse Polish Notation (Postfix)?',
+    opts: ['Preorder', 'Inorder', 'Postorder', 'Level Order'],
+    ans: 2,
+    exp: 'Postorder visits Left operand, Right operand, then Operator — yielding Postfix RPN directly.'
+  },
+  {
+    q: 'If 1,000 sorted keys [1..1000] are inserted sequentially into a naive BST vs. an AVL Tree, what are their heights?',
+    opts: ['Both ~10', 'BST = 1000, AVL = 10', 'BST = 500, AVL = 500', 'BST = 10, AVL = 1000'],
+    ans: 1,
+    exp: 'Sorted insertion skews a naive BST to height N = 1000, while AVL stays logarithmic (~10).'
+  }
+];
+
+function LabQuizPage({ serverOnline, labState }) {
+  const [answers, setAnswers] = useState({});
+  const [reportMd, setReportMd] = useState('');
+  const score = QUESTIONS.reduce((acc, q, i) => acc + (answers[i] === q.ans ? 1 : 0), 0);
+
+  const generateReport = async () => {
+    let md = '';
+    if (serverOnline) {
+      try {
+        const res = await fetch('/api/report');
+        if (res.ok) { const d = await res.json(); md = d.markdown; }
+      } catch (e) {}
+    }
+    if (!md) {
+      const m = labState.metrics || computeLocalMetrics(null);
+      md = [
+        '# TreeWise Technical Lab Report',
+        `**Date:** ${new Date().toLocaleString()}`,
+        `**Active Engine Mode:** ${(labState.mode || 'avl').toUpperCase()}`,
+        '',
+        '## 1. Structural & Asymptotic Tree Metrics',
+        `- **Nodes (N):** ${m.node_count}`,
+        `- **Height (h):** ${m.height} (Optimal: ${m.optimal_height})`,
+        `- **Balance Efficiency:** ${m.balance_efficiency_pct}%`,
+        `- **AVL Balanced:** ${m.is_avl_balanced ? 'PASS' : 'FAIL'}`,
+        `- **C Heap Footprint:** ${m.total_heap_bytes} bytes`
+      ].join('\n');
+    }
+    md += `\n\n## Assessment Lab Score\n- **Score:** ${score} / ${QUESTIONS.length} (${Math.round((score / QUESTIONS.length) * 100)}%)\n`;
+    if (labState.benchmark) {
+      const last = labState.benchmark.results[labState.benchmark.results.length - 1];
+      md += `\n## Empirical Benchmark Summary (${labState.benchmark.workload})\n- At N=${last.n}: BST Height=${last.bst_height} (Avg Cmp=${last.bst_avg_search_cmp}) vs AVL Height=${last.avl_height} (Avg Cmp=${last.avl_avg_search_cmp})\n`;
+    }
+    setReportMd(md);
+  };
+
+  const downloadReport = () => {
+    const blob = new Blob([reportMd], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'TreeWise_Lab_Report.md'; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="page-wrap">
+      <div className="sec-hdr">
+        <div className="eyebrow">Assessment &amp; Export</div>
+        <h2>Diagnostic Quiz &amp; Lab Report Generator</h2>
+        <p>Test conceptual understanding and export a Markdown report of metrics, rotations, and benchmarks for faculty review.</p>
+      </div>
+
+      <div className="grid-2">
+        <div>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'.85rem'}}>
+            <h3 style={{fontSize:'1rem'}}>Conceptual Diagnostic</h3>
+            <span className="status-pill" style={{color:'var(--blue)',borderColor:'var(--blue-tint-bd)',background:'var(--blue-tint)'}}>
+              Score: {score} / {QUESTIONS.length}
+            </span>
+          </div>
+          {QUESTIONS.map((item, qi) => (
+            <div key={qi} className="card" style={{marginBottom:'.85rem'}}>
+              <div style={{fontWeight:700,fontSize:'.9rem',marginBottom:'.65rem'}}>{qi + 1}. {item.q}</div>
+              {item.opts.map((opt, oi) => {
+                const picked = answers[qi];
+                let cls = 'quiz-opt';
+                if (picked !== undefined) {
+                  if (oi === item.ans) cls += ' correct';
+                  else if (oi === picked) cls += ' wrong';
+                }
+                return (
+                  <button key={oi} className={cls} onClick={() => setAnswers(a => ({ ...a, [qi]: oi }))}>
+                    {opt}
+                  </button>
+                );
+              })}
+              {answers[qi] !== undefined && (
+                <div style={{fontSize:'.79rem',color:'var(--ink-2)',marginTop:'.35rem',background:'var(--bg)',padding:'.5rem .65rem',borderRadius:6,border:'1px solid var(--border)'}}>
+                  <strong>Note:</strong> {item.exp}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div>
+          <div className="card">
+            <h3 style={{fontSize:'1rem',marginBottom:'.45rem'}}>Lab Report Export</h3>
+            <p style={{fontSize:'.84rem',color:'var(--ink-2)',marginBottom:'.95rem'}}>
+              Compiles your active tree metrics, C heap memory usage, AVL rotation log, benchmark table, and quiz score into a clean Markdown document.
+            </p>
+            <div style={{display:'flex',gap:'.5rem',marginBottom:'.9rem',flexWrap:'wrap'}}>
+              <button className="btn btn-blue" onClick={generateReport}>Generate Report</button>
+              {reportMd && <button className="btn btn-green" onClick={downloadReport}>Download .MD</button>}
+            </div>
+            {reportMd && <pre className="report-pre">{reportMd}</pre>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   LEARN & NOTES & HOME
+   ===================================================================== */
+function LearnPage({ onNavigate }) {
+  const [tab, setTab] = useState('avl');
+  const docs = {
+    avl: {
+      title: 'How Auto-Balanced Trees Work (BST & AVL)',
+      desc: 'Imagine organizing numbers like a branching family tree: smaller numbers go left, bigger numbers go right. An AVL tree watches both sides and gently rotates branches if one side gets too tall, so looking up an item stays lightning-fast.',
+      code: `// Each item in memory stores its number, height, and links to left/right children\ntypedef struct TreeNode {\n  int val, height;\n  struct TreeNode *left, *right;\n} TreeNode; // 24 bytes per item\n\n// Tilt check: if > +1 or < -1, AVL auto-rotates to stay even\nint balance_factor(TreeNode *n) {\n  return n ? height(n->left) - height(n->right) : 0;\n}`
+    },
+    huffman: {
+      title: 'How Text Compression Works (Huffman Coding)',
+      desc: 'Every ZIP file or PNG image uses this exact tree idea. Instead of giving every letter a fixed 8-bit code, common letters (like E or SPACE) get very short 0/1 codes at the top of the tree, shrinking the total size without losing any text.',
+      code: `// Repeatedly pair the two least-common letters into a branch\nwhile (heap_size > 1) {\n  left  = extract_min(heap);\n  right = extract_min(heap);\n  insert_heap(merge(left, right, left->freq + right->freq));\n}`
+    },
+    ast: {
+      title: 'How Calculators & Compilers Read Formulas (AST)',
+      desc: 'When you type (12 + 8) * (5 - 2), computers build an expression tree where brackets and multiplication sit lower so they get solved first, then combine upward to give the final answer.',
+      code: `Formula: (12 + 8) * (5 - 2)\nStep-by-step computer breakdown:\n  t1 = 12 + 8   (20)\n  t2 = 5 - 2    (3)\n  t3 = t1 * t2  (60)`
+    }
+  };
+  return (
+    <div className="learn-layout">
+      <div className="learn-nav">
+        <button className={`learn-item ${tab === 'avl' ? 'active' : ''}`} onClick={() => setTab('avl')}>Search &amp; Balanced Trees</button>
+        <button className={`learn-item ${tab === 'huffman' ? 'active' : ''}`} onClick={() => setTab('huffman')}>Text Compression</button>
+        <button className={`learn-item ${tab === 'ast' ? 'active' : ''}`} onClick={() => setTab('ast')}>Math Formula Trees</button>
+      </div>
+      <div className="learn-content">
+        <div className="eyebrow">Easy-to-Understand Guide</div>
+        <h2 style={{fontSize:'1.55rem',marginBottom:'.75rem'}}>{docs[tab].title}</h2>
+        <p style={{color:'var(--ink-2)',marginBottom:'1rem'}}>{docs[tab].desc}</p>
+        <div className="code-block">{docs[tab].code}</div>
+        <button className="btn btn-blue" onClick={() => onNavigate('visualizer')}>Try It Live in Tree Lab</button>
+      </div>
+    </div>
+  );
+}
+
+function HomePage({ onNavigate }) {
+  return (
+    <>
+      <section className="hero">
+        <div className="hero-inner">
+          <div>
+            <div className="eyebrow">C Data Structures + Python Backend</div>
+            <h1>Understand Tree Algorithms <span>Visually &amp; Practically</span></h1>
+            <p>TreeWise turns abstract computer science trees into clear, interactive diagrams. Explore how trees organize numbers for fast search, shrink text like ZIP files, and solve math formulas step by step—powered by a real C &amp; Python backend.</p>
+            <div className="hero-actions">
+              <button className="btn btn-blue btn-lg" onClick={() => onNavigate('visualizer')}>Open Tree Lab</button>
+              <button className="btn btn-outline btn-lg" onClick={() => onNavigate('benchmarks')}>See Speed Comparison</button>
+            </div>
+          </div>
+
+          <div className="arch-card">
+            <div className="arch-card-hdr">
+              <span>How TreeWise is Built</span>
+              <span>3-Part System</span>
+            </div>
+            <div className="arch-tier">
+              <div>
+                <div className="arch-tier-title">1. Visual Dashboard (What You See)</div>
+                <div className="arch-tier-sub">Draggable tree diagram, animations &amp; inline study notes</div>
+              </div>
+              <span className="arch-tag">React + SVG</span>
+            </div>
+            <div className="arch-tier">
+              <div>
+                <div className="arch-tier-title">2. Python Web Server (The Bridge)</div>
+                <div className="arch-tier-sub">Handles requests, benchmarks, compression &amp; reports</div>
+              </div>
+              <span className="arch-tag">Python API</span>
+            </div>
+            <div className="arch-tier">
+              <div>
+                <div className="arch-tier-title">3. Core C Engine (The Math &amp; Memory)</div>
+                <div className="arch-tier-sub">Fast pointer-based BST, AVL rotations &amp; Huffman trees</div>
+              </div>
+              <span className="arch-tag">C Language</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="sec">
+        <div className="sec-hdr">
+          <h2>What You Can Explore</h2>
+          <p>Simple real-world uses of tree structures—click any card to try it live.</p>
+        </div>
+        <div className="card-grid">
+          {[
+            { icon:'tree', title:'Search & Auto-Balanced Trees', desc:'See how adding numbers builds a branching search tree, and watch AVL automatically keep both sides even.', page:'visualizer' },
+            { icon:'zip', title:'Text Compressor (Like ZIP)', desc:'Type any sentence and watch a binary tree assign short 0/1 codes to common letters to save space.', page:'visualizer' },
+            { icon:'cpu', title:'Math Formula Solver', desc:'Enter a math formula with brackets and see how computers break it down into step-by-step operations.', page:'visualizer' },
+            { icon:'chart', title:'Speed Comparison Lab', desc:'Compare a basic lopsided tree against a balanced AVL tree on 750 items to see why balancing matters.', page:'benchmarks' },
+          ].map((m, i) => (
+            <div key={i} className="card card-hover" onClick={() => onNavigate(m.page)}>
+              <div className="card-icon"><Ico name={m.icon} size={18}/></div>
+              <h3>{m.title}</h3>
+              <p>{m.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="viva-strip">
+          <div className="viva-title"><Ico name="cue" size={14}/> Quick Key Points for Faculty Presentation</div>
+          <ul className="viva-list">
+            <li><strong>Real Backend Architecture:</strong> Core tree rules live in C (<code>tree_engine.c</code>) and connect to the browser through a Python REST API (<code>server.py</code>).</li>
+            <li><strong>Practical Real-World Uses:</strong> Shows how the same tree concept powers fast databases (AVL), file compression (Huffman), and calculators/compilers (AST).</li>
+            <li><strong>Proof Through Data:</strong> The Benchmarks tab proves sorted data slows a basic tree to 750 levels, while AVL keeps it at just 10 levels.</li>
+            <li><strong>Built for Learning:</strong> Includes step-by-step Play/Pause animations, inline Study Notes right inside the lab, and an exportable lab report.</li>
+          </ul>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* =====================================================================
+   ROOT APPLICATION
+   ===================================================================== */
+function App() {
+  const [page, setPage] = useState('home');
+  const [serverOnline, setServerOnline] = useState(false);
+  const [showCues, setShowCues] = useState(true);
+  const [labState, setLabState] = useState({ mode: 'avl', metrics: null, rotations: [], benchmark: null });
+
+  useEffect(() => {
+    fetch('/api/health')
+      .then(r => r.json())
+      .then(d => { if (d.status === 'online') setServerOnline(true); })
+      .catch(() => setServerOnline(false));
+  }, []);
+
+  const navItems = [
+    { id: 'home', label: 'Overview', icon: 'home' },
+    { id: 'visualizer', label: 'Tree Lab', icon: 'tree' },
+    { id: 'benchmarks', label: 'Speed Test', icon: 'chart' },
+    { id: 'quiz', label: 'Quiz & Report', icon: 'check' },
+    { id: 'learn', label: 'Simple Guide', icon: 'book' }
+  ];
+
+  return (
+    <>
+      <nav className="nav">
+        <div className="nav-brand" onClick={() => setPage('home')}>
+          <div className="nav-brand-mark"><Ico name="tree" size={17}/></div>
+          <span>TreeWise</span>
+        </div>
+        <div className="nav-links">
+          {navItems.map(n => (
+            <button key={n.id} className={`nav-link ${page === n.id ? 'active' : ''}`} onClick={() => setPage(n.id)}>
+              {n.label}
+            </button>
+          ))}
+        </div>
+        <div className="nav-right">
+          <button
+            className={`cue-toggle ${showCues ? 'on' : ''}`}
+            onClick={() => setShowCues(v => !v)}
+            title="Toggle short presentation key points for faculty demo"
+          >
+            <Ico name="cue" size={13}/>
+            <span>Viva Cues</span>
+          </button>
+          <div className="status-pill">
+            <div className="status-dot" style={{background: serverOnline ? 'var(--green)' : 'var(--amber)'}}/>
+            <span>{serverOnline ? 'Python + C API' : 'Client Engine'}</span>
+          </div>
+        </div>
+      </nav>
+
+      {page === 'home'       && <HomePage onNavigate={setPage}/>}
+      {page === 'visualizer' && <VisualizerPage serverOnline={serverOnline} labState={labState} setLabState={setLabState} showCues={showCues}/>}
+      {page === 'benchmarks' && <BenchmarkPage serverOnline={serverOnline} setLabState={setLabState} showCues={showCues}/>}
+      {page === 'quiz'       && <LabQuizPage serverOnline={serverOnline} labState={labState}/>}
+      {page === 'learn'      && <LearnPage onNavigate={setPage}/>}
+
+      <div className="bottom-nav">
+        {navItems.map(n => (
+          <button key={n.id} className={`bottom-nav-item ${page === n.id ? 'active' : ''}`} onClick={() => setPage(n.id)}>
+            <Ico name={n.icon} size={16}/>
+            <span>{n.label}</span>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
